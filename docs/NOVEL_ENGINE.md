@@ -4,8 +4,8 @@ The current application uses a lightweight local processing layer for structured
 
 ## Design provenance
 
-The structured model grew out of an earlier private narrative-engine prototype. Adapted concepts include world rules and conflicts; character motives and relationships; layered outlines; world, chapter and character snapshots; and stable identifiers for open narrative threads. This workbench does not bundle the previous runtime or its personal state. Its Python worker uses the standard library and this project's own evidence module; no external LangGraph runtime is bundled.
+The structured model grew out of an earlier narrative-engine prototype. Adapted concepts include world rules and conflicts; character motives and relationships; layered outlines; world, chapter and character snapshots; and stable identifiers for open narrative threads. This workbench does not bundle the previous runtime or its personal state. Its Python worker uses the standard library and this project's own evidence module; no external LangGraph runtime is bundled.
 
-The release candidate is intentionally source-only and excludes stored stories, private reports, credentials, and original development history. This note documents design provenance, not a guarantee that all third-party rights have been cleared. Preserve any required attribution and obtain the rights holder's approval before distribution.
+The community edition is intentionally source-only and excludes stored stories, private reports, credentials, and original development history. See [the project history](../README.md#project-history) for the milestones and [LICENSE](../LICENSE) for project-owned code. Preserve any required third-party attribution and verify applicable licenses before adding external code or assets.
 
 The implementation is experimental: automated workflow checks cannot establish sustained literary quality or guarantee satisfactory long-form generation.

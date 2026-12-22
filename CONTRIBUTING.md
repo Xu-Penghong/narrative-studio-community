@@ -9,4 +9,4 @@ Use a clean checkout and Node.js 24+ (Python 3.10+ for novel-engine operations).
 - Attribute third-party code and assets and verify their license before inclusion.
 - Report potential security issues privately to the maintainer; do not paste secrets into issues.
 
-Only the final approved public repository and license establish the contribution and redistribution scope.
+See [LICENSE](LICENSE) for the project's MIT license. Third-party components retain their applicable licenses.
