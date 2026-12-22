@@ -1,0 +1,23 @@
+{
+  "name": "narrative-studio",
+  "version": "0.2.0",
+  "private": true,
+  "description": "从灵感孵化长篇小说与影视短片的本地化一站式创作平台",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "check": "node --check server.js && node --check novel-domain.js && node --check novel-jobs.js && node --check novel-repair.js && node --check workspace-jobs.js && node --check novel-generation.js && node --check novel-structure.js && node --check novel-inventory-review.js && node --check novel-state-verdict.js && node --check novel-discovery.js && node --check novel-review.js && node --check novel-evidence.js && node --check novel-audit.js && node --check project-repository.js && node --check project-store.js && node --check wizard-store.js && node --check wizard-generator.js && node --check wizard-ai.js && node --check media-adapter.js && node --check media-output.js && node --check model-adapter.js && node --check runtime-config.js && node --check welcome.js && node --check workspace.js && node --check workspace-studio.js && node --check timeline.js && node --check scripts/run-tests.cjs && node --check scripts/test-helpers.cjs && node --check story-state.js && node --check story-state-cases.js && node --check story-eval.js && node --check text-model.js && node --check scripts/evaluate-writing.cjs && node --check scripts/freeze-baseline.cjs && node --check scripts/compare-writing.cjs && node --check story-event-protocol.js && node --check story-workflow.js && node --check story-context.js && node --check story-declarations.js && node --check story-thread-plan.js && node --check story-novel.js && node --check story-planning-cases.js && node --check story-character-plan.js && node scripts/check-story-domain.cjs",
+    "test:unit": "node scripts/run-tests.cjs unit",
+    "test:e2e": "node scripts/run-tests.cjs e2e",
+    "test:smoke": "node scripts/run-tests.cjs smoke",
+    "test": "npm run check && node scripts/run-tests.cjs all",
+    "test:all": "npm test",
+    "start:dev": "node server.js",
+    "test:e2e:full": "node scripts/run-tests.cjs e2e",
+    "eval:writing": "node scripts/evaluate-writing.cjs",
+    "baseline:freeze": "node scripts/freeze-baseline.cjs",
+    "eval:compare": "node scripts/compare-writing.cjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

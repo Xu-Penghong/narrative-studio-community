@@ -1,0 +1,14 @@
+{
+  "endpoint": "/api/generate",
+  "request": {
+    "stage": "世界观设定",
+    "project": "潮汐之城",
+    "context": {"idea": "核心灵感", "previousStages": []},
+    "responseFormat": "text"
+  },
+  "response": {
+    "content": "模型生成的可编辑内容",
+    "model": "local-text-model",
+    "version": "1"
+  }
+}

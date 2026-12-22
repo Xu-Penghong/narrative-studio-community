@@ -1,0 +1,615 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>创作向导 · 叙事工坊</title>
+<style>
+body{margin:0;background:#0f1216;color:#e8ecea;font:14px/1.5 Arial,"Microsoft YaHei",sans-serif}
+.wrap{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+aside{background:#161b20;border-right:1px solid #2a3239;padding:24px 18px}
+.brand{font-weight:700;font-size:18px;margin-bottom:6px}
+.brand small{display:block;color:#7a8388;font-size:11px;font-weight:400;margin-top:4px}
+.status{margin:18px 0 24px;padding:10px 14px;border-radius:6px;background:#0c0f12;border:1px solid #2a3239;font-size:12px;color:#a8b1b6}
+.status .ok{color:#7fd49d}
+.steps{display:flex;flex-direction:column;gap:4px}
+.steps button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:6px;border:0;background:transparent;color:#aab2b7;text-align:left;cursor:pointer;font-size:13px}
+.steps button:hover{background:#1c2228}
+.steps button.active{background:#202830;color:white;border-left:3px solid #d9f06d;padding-left:9px}
+.steps button.done{color:#7fd49d}
+.steps button.locked{color:#5e686e;cursor:not-allowed}
+.steps .num{width:22px;height:22px;border-radius:11px;background:#2a3239;display:inline-grid;place-items:center;font-size:11px}
+.steps button.done .num{background:#1f4a2e;color:#7fd49d}
+.steps button.active .num{background:#d9f06d;color:#0f1216}
+.foot{margin-top:auto;color:#5e686e;font-size:11px;padding-top:18px;border-top:1px solid #2a3239}
+main{padding:36px 48px;max-width:1100px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px}
+.eyebrow{font-size:11px;color:#7a8388;text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:30px;margin:6px 0 6px;letter-spacing:-.02em}
+h1 small{font-size:14px;color:#7a8388;font-weight:400;margin-left:10px}
+.context{padding:14px 16px;background:#1c2228;border:1px solid #2a3239;border-radius:8px;margin-bottom:20px;font-size:13px;color:#c5ccd0}
+.context b{color:#e8ecea;margin-right:6px}
+.context span{margin-right:18px}
+.section{background:#161b20;border:1px solid #2a3239;border-radius:10px;padding:24px;margin-bottom:18px}
+.section h2{font-size:15px;margin:0 0 14px;color:#e8ecea;text-transform:uppercase;letter-spacing:.14em}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{padding:18px;background:#1c2228;border:1px solid #252d34;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;min-height:120px;position:relative}
+.opt:hover{border-color:#3a444c}
+.opt.picked{border-color:#d9f06d;background:#1f261c}
+.opt.picked:after{content:"✓";position:absolute;top:10px;right:14px;color:#d9f06d;font-weight:700}
+.opt b{font-size:14px;margin-bottom:8px;color:#e8ecea}
+.opt p{margin:0;font-size:12px;color:#9aa2a8;flex:1}
+textarea,input[type=text]{width:100%;padding:11px 12px;border:1px solid #2a3239;border-radius:6px;background:#0c0f12;color:#e8ecea;font:13px Arial;box-sizing:border-box}
+textarea{min-height:90px;resize:vertical}
+.field-group{margin:14px 0;padding:14px 16px;background:#1c2228;border:1px solid #2a3239;border-radius:8px}
+.field-group-title{font-size:11px;color:#7a8388;text-transform:uppercase;letter-spacing:.14em;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2a3239}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:11px;color:#7a8388;margin:8px 0 6px;text-transform:uppercase;letter-spacing:.1em}
+.btn{padding:11px 18px;border-radius:6px;border:1px solid #2a3239;background:#202830;color:#e8ecea;cursor:pointer;font-size:13px}
+.btn.primary{background:#d9f06d;color:#0f1216;border-color:#d9f06d;font-weight:700}
+.btn.ghost{background:transparent;color:#aab2b7}
+.btn:hover{transform:translateY(-1px)}
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #2a3239;border-top-color:#d9f06d;border-radius:50%;animation:s .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.lib{display:grid;gap:10px}
+.lib .row2{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#1c2228;border-radius:6px;border:1px solid #252d34}
+.lib .row2 .meta{font-size:11px;color:#7a8388;text-transform:uppercase;letter-spacing:.1em}
+.tag{padding:4px 10px;border-radius:12px;background:#252d34;font-size:11px;color:#aab2b7}
+.tag.ok{background:#1f4a2e;color:#7fd49d}
+.tag.now{background:#3a4a2e;color:#d9f06d}
+.toast{position:fixed;bottom:24px;right:24px;background:#161b20;border:1px solid #2a3239;padding:12px 18px;border-radius:6px;font-size:13px;color:#e8ecea;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+.toast.ok{border-color:#1f4a2e}
+.toast.err{border-color:#4a381f}
+.note{padding:14px 16px;background:#1f261c;border:1px solid #2a3239;border-radius:8px;font-size:13px;color:#a8b1b6;margin-bottom:14px}
+.gate{padding:48px;text-align:center;color:#7a8388}
+.gate h3{color:#aab2b7;font-weight:600}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}aside{display:none}main{padding:24px 18px}.options{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap"><aside><div class="brand">叙事工坊<small>CREATION WIZARD</small></div><div class="status" id="status">加载中…</div><div class="steps" id="steps"></div><div class="foot"><a href="/welcome.html" style="color:#7a8388;text-decoration:none">← 返回引导</a></div></aside><main><div class="head"><div><div class="eyebrow" id="eyebrow">第 1 步</div><h1 id="title">加载中…<small id="stepHint"></small></h1></div><div><button class="btn ghost" id="resetBtn">↺ 新建</button></div></div><div id="contextBar" class="context" style="display:none"></div><div id="main"></div></main></div><div class="toast" id="toast"></div>
+<script>
+const STEPS = [
+  { key:'idea', title:'灵感', hint:'一句话核心创意' },
+  { key:'world', title:'世界观', hint:'时代、规则与冲突' },
+  { key:'character', title:'人物', hint:'主角与核心关系' },
+  { key:'outline', title:'大纲', hint:'分幕与关键转折' },
+  { key:'chapter', title:'章节', hint:'完整章节初稿' },
+  { key:'polish', title:'精修', hint:'节奏与一致性' },
+  { key:'screenplay', title:'剧本', hint:'场景与对白' },
+  { key:'storyboard', title:'分镜', hint:'镜头与提示词' },
+  { key:'visual', title:'视觉资产', hint:'画面与提示词' },
+  { key:'audio', title:'配音', hint:'对白与旁白' },
+  { key:'final', title:'成片', hint:'时间线与导出' }
+];
+const SINGLETON_TYPES = new Set(['world','outline']);
+const TYPE_FIELDS = {
+  world: [
+    {g:'基础', items:[{k:'era',l:'时代'},{k:'geography',l:'地理'},{k:'rules',l:'规则'},{k:'conflict',l:'核心冲突'},{k:'tone',l:'基调'}]},
+    {g:'主题与意象', items:[{k:'themes',l:'主题思想',big:true},{k:'motifs',l:'重复出现的意象母题',big:true},{k:'culturalNotes',l:'独特文化细节',big:true}]},
+    {g:'伏笔与场所', items:[{k:'foreshadowingSeeds',l:'伏笔种子（在哪埋、哪揭示）',big:true},{k:'keyLocations',l:'关键场所清单',big:true}]}
+  ],
+  character: [
+    {g:'基础信息', items:[{k:'name',l:'姓名'},{k:'basics',l:'年龄·职业·简述',big:true}]},
+    {g:'外貌与服饰', items:[{k:'appearance',l:'外貌（脸型/发/瞳/身高/疤痕等）',big:true},{k:'defaultCostume',l:'默认服饰与配色',big:true}]},
+    {g:'声音', items:[{k:'voice',l:'基础音色（音高/语速/口音/句式）',big:true},{k:'voiceVariants',l:'情绪下声音变化（平静/愤怒/悲伤/亲密/耳语）',big:true}]},
+    {g:'内在', items:[{k:'personality',l:'性格特征与价值观',big:true},{k:'backstory',l:'出身与关键经历',big:true},{k:'motivation',l:'动机（表面目标/深层需求/恐惧）',big:true},{k:'arc',l:'成长弧线（一句话）',big:true}]},
+    {g:'阶段形象', items:[{k:'stageEarly',l:'早期形象（服饰/妆容/心理/声音）',big:true},{k:'stageMiddle',l:'中期形象',big:true},{k:'stageLate',l:'后期形象',big:true}]},
+    {g:'关系与其他', items:[{k:'relationships',l:'与其他角色的关系',big:true},{k:'abilities',l:'能力/技能'},{k:'weaknesses',l:'弱点'},{k:'secrets',l:'秘密'}]}
+  ],
+  outline: [
+    {g:'整体', items:[{k:'title',l:'标题'},{k:'structure',l:'结构（三幕/英雄之旅/双线等）'},{k:'summary',l:'一句话概要',big:true}]},
+    {g:'结构化', items:[{k:'chapters',l:'章节清单（每章核心）',big:true},{k:'characterArcs',l:'各角色关键节点',big:true},{k:'foreshadowingPlan',l:'伏笔计划（哪埋/哪揭示）',big:true},{k:'keyBeats',l:'关键情绪锚点',big:true}]}
+  ],
+  chapter: [
+    {g:'正文', items:[{k:'title',l:'章节标题'},{k:'content',l:'正文（200-800 字）',big:true},{k:'scenes',l:'场景清单',big:true}]},
+    {g:'结构', items:[{k:'plotBeats',l:'情节节拍',big:true},{k:'characterDevelopment',l:'本章角色心理与状态变化',big:true}]},
+    {g:'伏笔', items:[{k:'foreshadowingPlanted',l:'本章埋下的伏笔',big:true},{k:'foreshadowingPaid',l:'本章揭示的伏笔',big:true}]}
+  ],
+  polish: [
+    {g:'关联', items:[{k:'chapterId',l:'关联章节'}]},
+    {g:'精修要点', items:[{k:'notes',l:'精修要点',big:true},{k:'pacing',l:'节奏'},{k:'consistency',l:'一致性'}]},
+    {g:'风格', items:[{k:'style',l:'句式与节奏建议',big:true},{k:'dialogue',l:'对白处理建议',big:true},{k:'atmosphere',l:'氛围设计',big:true}]}
+  ],
+  screenplay: [
+    {g:'场景', items:[{k:'chapterId',l:'关联章节'},{k:'sceneId',l:'场景编号'},{k:'location',l:'场所'},{k:'timeOfDay',l:'时段'},{k:'charactersInScene',l:'登场角色（服饰与状态）',big:true}]},
+    {g:'表演', items:[{k:'action',l:'详细动作与走位',big:true},{k:'dialogue',l:'对白（含表演提示）',big:true},{k:'subtext',l:'潜台词',big:true},{k:'emotionalTone',l:'情绪基调'}]},
+    {g:'镜头', items:[{k:'cameraNotes',l:'镜头建议',big:true},{k:'transitions',l:'转场方式'}]}
+  ],
+  storyboard: [
+    {g:'分镜信息', items:[{k:'chapterId',l:'关联章节'},{k:'sceneId',l:'关联场景'},{k:'shotNumber',l:'镜号'},{k:'shotType',l:'景别组合'},{k:'cameraMovement',l:'运镜（推/拉/摇/移/跟/固定）'},{k:'duration',l:'时长'}]},
+    {g:'画面', items:[{k:'charactersInShot',l:'登场角色及当前阶段服饰',big:true},{k:'visualPrompt',l:'画面提示词',big:true},{k:'lighting',l:'光影'},{k:'colorPalette',l:'色温与色调'},{k:'composition',l:'构图方式'}]},
+    {g:'声音', items:[{k:'audio',l:'声音（对白/音效/音乐）',big:true}]}
+  ],
+  visual: [
+    {g:'关联', items:[{k:'storyboardId',l:'关联分镜'},{k:'sceneId',l:'关联场景'}]},
+    {g:'画面', items:[{k:'prompt',l:'画面提示词',big:true},{k:'characterRefs',l:'角色档案引用（含阶段）',big:true},{k:'costumeRefs',l:'服饰引用',big:true},{k:'lighting',l:'光影',big:true},{k:'composition',l:'构图',big:true},{k:'colorPalette',l:'色调'},{k:'aspectRatio',l:'画幅比例'},{k:'moodBoard',l:'情绪基调'}]}
+  ],
+  audio: [
+    {g:'关联', items:[{k:'storyboardId',l:'关联分镜'},{k:'sceneId',l:'关联场景'},{k:'characterId',l:'角色或 narrator'}]},
+    {g:'文案', items:[{k:'text',l:'文案',big:true},{k:'emotion',l:'情绪'},{k:'voice',l:'基础音色'},{k:'delivery',l:'具体演绎（引用 voiceVariants）',big:true},{k:'breathCues',l:'呼吸与停顿提示',big:true}]},
+    {g:'时间与情境', items:[{k:'duration',l:'时长（秒）'},{k:'context',l:'情境说明',big:true}]}
+  ]
+};
+let state = null;
+let currentDrafts = [];
+let chosenDraftIndex = -1;
+function assetsOf(type) { return (state && state.assets) ? state.assets.filter(a => a.type === type) : []; }
+
+const $ = s => document.querySelector(s);
+
+async function loadState() {
+  const r = await fetch('/api/wizard/state');
+  state = await r.json();
+  updateStatus();
+  renderSteps();
+  renderCurrent();
+}
+
+function updateStatus() {
+  const s = $('#status');
+  if (state.project.name || state.project.idea) {
+    s.innerHTML = `<b style="color:#7fd49d">${state.project.name || '未命名'}</b><br><span style="color:#7a8388">${(state.project.idea || '').slice(0,60) || '未填灵感'}</span>`;
+  } else {
+    s.textContent = '尚未开始创作';
+  }
+}
+
+function renderSteps() {
+  const cur = state.currentStep || 0;
+  $('#steps').innerHTML = STEPS.map((s, i) => {
+    const done = i < cur;
+    const active = i === cur;
+    const locked = i > cur;
+    const cls = active ? 'active' : (done ? 'done' : (locked ? 'locked' : ''));
+    return `<button class="${cls}" data-i="${i}" ${locked?'disabled':''}><span class="num">${String(i+1).padStart(2,'0')}</span>${s.title}</button>`;
+  }).join('');
+  document.querySelectorAll('.steps button').forEach(b => {
+    if (b.disabled) return;
+    b.onclick = async () => { await fetch('/api/wizard/step', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({step: +b.dataset.i})}); await loadState(); };
+  });
+  const s = STEPS[cur] || STEPS[0];
+  $('#eyebrow').textContent = `第 ${cur+1} 步 · 共 ${STEPS.length} 步`;
+  $('#title').firstChild && ($('#title').innerHTML = `${s.title}<small id="stepHint">${s.hint}</small>`);
+}
+
+function renderContext() {
+  const bar = $('#contextBar');
+  const ctx = state.assets.slice(0, 4);
+  if (!ctx.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  bar.innerHTML = '<b>已确认资产:</b>' + ctx.map(a => `<span>${labelOf(a.type)} · ${(a.summary || '').slice(0,30)}</span>`).join('');
+}
+
+function labelOf(t) { return STEPS.find(s => s.key === t)?.title || t; }
+
+function renderCurrent() {
+  renderContext();
+  const cur = state.currentStep || 0;
+  const step = STEPS[cur];
+  if (!step) { $('#main').innerHTML = ''; return; }
+  if (step.key === 'idea') return renderIdea();
+  if (['world','character','outline','chapter','polish','screenplay','storyboard','visual','audio'].includes(step.key)) return renderAssetStep(step.key);
+  if (step.key === 'final') return renderFinal();
+}
+
+function renderIdea() {
+  const m = $('#main');
+  m.innerHTML = `
+    <div class="section">
+      <h2>第一步 · 一句话灵感</h2>
+      <div class="note">AI 会基于这条灵感生成后续所有阶段的世界观、人物和剧情方向。</div>
+      <label>项目名称</label>
+      <input type="text" id="name" value="${state.project.name || ''}" placeholder="例如：潮汐之城">
+      <label>核心灵感（一句话）</label>
+      <textarea id="idea">${state.project.idea || ''}</textarea>
+      <div class="btn-row">
+        <button class="btn primary" id="saveIdea">保存并进入世界观 →</button>
+        <button class="btn ghost" id="resetBtn2">↺ 新建项目</button>
+      </div>
+    </div>`;
+  $('#saveIdea').onclick = async () => {
+    const name = $('#name').value.trim();
+    const idea = $('#idea').value.trim();
+    if (!idea) return toast('请填一句灵感', 'err');
+    await fetch('/api/wizard/idea', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, idea})});
+    toast('灵感已保存', 'ok');
+    await loadState();
+  };
+  $('#resetBtn2').onclick = reset;
+}
+
+function renderAssetStep(type) {
+  const existingList = assetsOf(type);
+  const isSingleton = SINGLETON_TYPES.has(type);
+  const activeId = state._activeAssetId && state._activeAssetId[type];
+  let active = activeId ? existingList.find(a => a.id === activeId) : null;
+  if (!active && existingList.length) active = existingList[existingList.length - 1];
+  const fields = TYPE_FIELDS[type] || [];
+  const m = $('#main');
+  const listHtml = isSingleton ? '' : (existingList.length ? '<div class="section"><h2>已添加的' + labelOf(type) + ' (' + existingList.length + ')</h2><div class="lib" id="multiList"></div></div>' : '');
+  m.innerHTML = `
+    <div class="section">
+      <h2>${isSingleton ? '选项 · 单选' : '选项 · 可多次添加'}</h2>
+      <p style="font-size:12px;color:#7a8388;margin:0 0 12px">${isSingleton ? 'AI 给出 2–3 个方向，选定后会替换已有资产。' : 'AI 给出 2–3 个方向，每次选定都会新增一条资产；长篇小说需要多份。'}</p>
+      <div class="btn-row">
+        <button class="btn primary" id="gen">⟳ 让 AI 出 ${isSingleton ? '3 个方向' : '下一份方向'}</button>
+        ${currentDrafts.length ? '<button class="btn ghost" id="clearOpt">清除选项</button>' : ''}
+      </div>
+      <div id="opts" class="options" style="margin-top:14px"></div>
+    </div>
+    ${listHtml}
+    <div class="section">
+      <h2>${active ? '编辑: ' + ((active.fields && (active.fields.title || active.fields.name)) || active.summary || active.id.slice(0,8)) : '新建资产'}</h2>
+      <p style="font-size:12px;color:#7a8388;margin:0 0 14px">${active ? '已确认的资产，字段可以直接修改后保存。' : (isSingleton ? '尚未确认资产，请先选择上方选项，或直接填字段保存。' : '从上方选项添加，或直接填字段保存为新一份资产。')}</p>
+      <div id="form"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="saveAsset">保存资产</button>
+        ${active ? '<button class="btn ghost" id="delAsset">删除</button>' : ''}
+        ${active && !isSingleton ? '<button class="btn ghost" id="newAsset">+ 新建一份</button>' : ''}
+        <button class="btn ghost" id="nextStep">进入下一步 →</button>
+        <button class="btn ghost" id="showHist">📜 查看历史</button>
+        <button class="btn ghost" id="showCtx">🧬 上下文链</button>
+      </div>
+    </div>
+    <div class="section">
+      <h2>所有资产</h2>
+      <div class="lib" id="lib"></div>
+    </div>`;
+
+  renderForm(type, active ? active.fields : {});
+  renderLib();
+  renderMultiList();
+
+  $('#gen').onclick = async () => {  if (currentDrafts.length) { regenerateWithFeedback(); return; }
+  $('\#gen').disabled = true;
+  const oldHtml = $('\#gen').innerHTML;
+  $('\#gen').innerHTML = '<span class="spinner"></span>生成中…';
+  try {
+    const r = await fetch('/api/wizard/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({step: type})});
+    const data = await r.json();
+    currentDrafts = Array.isArray(data) ? data : (data.drafts || []);
+    const degraded = data && data._degraded;
+    if (degraded) toast('AI 调用失败，已降级到示例选项', 'err');
+    else toast('已生成 ' + currentDrafts.length + ' 个方向', 'ok');
+    await renderOpts();
+    $('\#gen').disabled = false;
+    $('\#gen').innerHTML = '⟳ 重新生成';
+    renderContextPanel();
+  } catch (e) { toast('生成失败: ' + e.message, 'err'); $('\#gen').disabled = false; $('\#gen').innerHTML = oldHtml; }
+  };
+
+  if ($('#clearOpt')) $('#clearOpt').onclick = () => { currentDrafts = []; chosenDraftIndex = -1; renderCurrent(); };
+  const sh = $('#showHist'); if (sh) sh.onclick = showHistory;
+  const sc = $('#showCtx'); if (sc) sc.onclick = () => { renderContextPanel(); toast('上下文链已刷新', 'ok'); };
+  $('#saveAsset').onclick = async () => {
+    const fields = {};
+    document.querySelectorAll('#form [data-k]').forEach(el => { fields[el.dataset.k] = el.value; });
+    if (active && !isSingleton) {
+      const _body = { type, fields }; if (active && active.id) _body.assetId = active.id; await fetch('/api/wizard/asset', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(_body)});
+      toast('资产已更新', 'ok');
+    } else if (active && isSingleton) {
+      const _body = { type, fields }; if (active && active.id) _body.assetId = active.id; await fetch('/api/wizard/asset', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(_body)});
+      toast('资产已更新', 'ok');
+    } else {
+      await fetch('/api/wizard/accept', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({step: type, draft: fields})});
+      toast('资产已创建', 'ok');
+    }
+    await loadState();
+  };
+  if ($('#delAsset')) $('#delAsset').onclick = async () => {
+    if (!active) return;
+    if (!confirm('确定删除此资产？')) return;
+    await fetch('/api/wizard/asset/' + active.id, {method:'DELETE'});
+    state._activeAssetId = state._activeAssetId || {};
+    delete state._activeAssetId[type];
+    toast('资产已删除', 'ok');
+    await loadState();
+  };
+  if ($('#newAsset')) $('#newAsset').onclick = () => {
+    state._activeAssetId = state._activeAssetId || {};
+    delete state._activeAssetId[type];
+    renderCurrent();
+  };
+  $('#nextStep').onclick = async () => {
+    await fetch('/api/wizard/step', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({step: state.currentStep + 1})});
+    await loadState();
+  };
+}
+
+function renderMultiList() {
+  const wrap = $('#multiList');
+  if (!wrap) return;
+  const cur = state.currentStep || 0;
+  const type = STEPS[cur] && STEPS[cur].key;
+  const realList = assetsOf(type);
+  if (!realList.length) { wrap.innerHTML = '<p style="color:#7a8388;margin:0">还没有这份资产。</p>'; return; }
+  wrap.innerHTML = realList.map((a, i) => {
+    const isActive = state._activeAssetId && state._activeAssetId[type] === a.id;
+    const title = (a.fields && (a.fields.title || a.fields.name || a.fields.label)) || (a.summary || a.id.slice(0,8));
+    return '<div class="row2" style="cursor:pointer' + (isActive ? ';background:#202830;border-color:#d9f06d' : '') + '" data-id="' + a.id + '"><div><span class="tag">#' + (i+1) + '</span><span style="margin-left:10px">' + escape(String(title).slice(0, 60)) + '</span></div><span class="meta">' + ((a.fields && a.fields.wordCount) ? a.fields.wordCount + '字 · ' : '') + (a.updatedAt || a.createdAt || '').slice(0,16) + '</span></div>';
+  }).join('');
+  wrap.querySelectorAll('.row2').forEach(el => {
+    el.onclick = async () => {
+      state._activeAssetId = state._activeAssetId || {};
+      state._activeAssetId[type] = el.dataset.id;
+      renderCurrent();
+    };
+  });
+}
+
+async function renderOpts() {
+  const wrap = $('#opts');
+  if (!wrap) return;
+  const cur = state.currentStep || 0;
+  const step = STEPS[cur] && STEPS[cur].key;
+  const ctx = await loadContextForStep(step);
+  const rejectedIds = new Set((ctx && ctx.rejected) ? ctx.rejected.map(r => r.id) : []);
+  if (!currentDrafts.length) { wrap.innerHTML = '<p style="color:#7a8388;margin:0">点上方按钮生成 3 个可选方向。</p>'; return; }
+  wrap.innerHTML = currentDrafts.map((d, i) => {
+    const isRejected = d.id && rejectedIds.has(d.id);
+    const cls = 'opt' + (chosenDraftIndex === i ? ' picked' : '') + (isRejected ? ' rejected' : '');
+    const preview = Object.values(d.fields || {}).slice(0,2).map(v => (v || '').slice(0,80)).join(' / ');
+    return '<div class="' + cls + '" data-i="' + i + '">' +
+      '<b>' + escape(d.label || ('选项 ' + (i+1))) + '</b><p>' + escape(preview) + '</p>' +
+      '<div class="opt-actions">' +
+        '<button class="opt-reject" data-action="reject" data-i="' + i + '">✕ 拒绝</button>' +
+        '<button class="opt-accept" data-action="accept" data-i="' + i + '">采纳此方向</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  wrap.querySelectorAll('.opt').forEach(el => {
+    el.onclick = async (ev) => {
+      const action = ev.target.dataset && ev.target.dataset.action;
+      const idx = +(ev.target.dataset && ev.target.dataset.i);
+      if (action === 'reject') return rejectDraft(idx);
+      if (action === 'accept') {
+        chosenDraftIndex = idx;
+        const draft = currentDrafts[idx];
+        await renderOpts();
+        renderForm(STEPS[cur].key, draft.fields || {});
+        try {
+          const r = await fetch('/api/wizard/accept', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({step: cur, draft: draft.fields})});
+          const asset = await r.json();
+          toast('已选择「' + draft.label + '」并保存为资产', 'ok');
+          await loadState();
+        } catch (e) { toast('保存失败: ' + e.message, 'err'); }
+        return;
+      }
+      chosenDraftIndex = +el.dataset.i;
+      await renderOpts();
+      const draft = currentDrafts[chosenDraftIndex];
+      renderForm(STEPS[cur].key, draft.fields || {});
+    };
+  });
+}
+
+
+function renderForm(type, fields) {
+  const groups = TYPE_FIELDS[type] || [];
+  const flat = groups.flatMap(g => g.items || []);
+  $('#form').innerHTML = groups.map(g => {
+    const items = (g.items || []).map(f => {
+      const v = (fields && fields[f.k]) || '';
+      if (f.big) return '<label>' + f.l + '</label><textarea data-k="' + f.k + '" data-big="1" rows="4">' + escape(v) + '</textarea>';
+      return '<label>' + f.l + '</label><input type="text" data-k="' + f.k + '" value="' + escape(v) + '">';
+    }).join('');
+    return '<div class="field-group"><div class="field-group-title">' + escape(g.g || '') + '</div>' + items + '</div>';
+  }).join('');
+}
+
+async function saveAsset(type) {
+  const fields = {};
+  document.querySelectorAll('#form [data-k]').forEach(el => { fields[el.dataset.k] = el.value; });
+  const _body = { type, fields }; if (active && active.id) _body.assetId = active.id; await fetch('/api/wizard/asset', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(_body)});
+  toast('资产已保存', 'ok');
+  await loadState();
+}
+
+async function renderLib() {
+  const wrap = $('#lib');
+  if (!state.assets.length) { wrap.innerHTML = '<p style="color:#7a8388;margin:0">没有资产。</p>'; return; }
+  wrap.innerHTML = state.assets.map(a => {
+    const title = (a.fields && (a.fields.title || a.fields.name)) || (a.summary || a.id.slice(0,8));
+    const verCount = (a.versions || []).length;
+    const verBadge = verCount > 1 ? '<span class="tag ok" style="margin-left:8px">' + verCount + ' 版本</span>' : '';
+    const verBtn = verCount > 1 ? '<button class="refresh-btn" data-verbtn="1" data-id="' + a.id + '">→ 历史</button>' : '';
+    return '<div class="row2" data-id="' + a.id + '"><div><span class="tag">' + labelOf(a.type) + '</span>' + verBadge + '<span style="margin-left:10px">' + escape(String(title).slice(0, 50)) + '</span></div><span class="meta">' + (a.updatedAt || '').slice(0,16) + verBtn + '</span></div>';
+  }).join('');
+  wrap.querySelectorAll('[data-verbtn]').forEach(btn => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const a = state.assets.find(x => x.id === id);
+      if (!a || !a.versions || a.versions.length < 2) return;
+      const html = showVersionsHTML(a);
+      if (!html) return;
+      const win = window.open('', '_blank');
+      if (!win) { toast('请允许弹窗查看版本历史', 'err'); return; }
+      win.document.write('<html><head><meta charset="utf-8"><title>版本历史 · ' + escape(labelOf(a.type)) + '</title></head><body style="background:#0f1216;color:#e8ecea;font:14px/1.6 Arial;padding:30px;max-width:780px;margin:0 auto"><h1>' + escape(labelOf(a.type)) + ' · 版本历史</h1><p>' + escape((a.fields && (a.fields.title || a.fields.name)) || a.summary || '') + '</p>' + html + '</body></html>');
+      win.document.close();
+      win.document.querySelectorAll('[data-idx]').forEach(b => {
+        b.onclick = async () => {
+          if (!win.confirm('回滚到版本 ' + (+b.dataset.idx + 1) + '？')) return;
+          await rollbackAsset(id, +b.dataset.idx);
+          win.close();
+        };
+      });
+    };
+  });
+}
+
+function renderFinal() {
+  const visuals = state.assets.filter(a => a.type === 'visual').length;
+  const audios = state.assets.filter(a => a.type === 'audio').length;
+  const chapters = state.assets.filter(a => a.type === 'chapter').length;
+  $('#main').innerHTML = `
+    <div class="section">
+      <h2>成片 · 一键合成</h2>
+      <p style="color:#a8b1b6">已收集 <b>${state.assets.length}</b> 份资产，其中章节 <b>${chapters}</b>、视觉 <b>${visuals}</b>、配音 <b>${audios}</b>。点下方按钮把视觉与配音按顺序放进时间线。</p>
+      <div class="btn-row">
+        <button class="btn primary" id="buildTimeline">⟳ 合成影视时间线</button>
+        <a class="btn" href="/timeline.html">打开影视时间线 →</a>
+        <a class="btn" href="/api/export/markdown">下载小说 Markdown</a>
+        <a class="btn" href="/api/export/timeline">下载时间线 JSON</a>
+        <a class="btn" href="/api/export/srt">下载字幕 SRT</a>
+      </div>
+      <div id="buildResult" style="margin-top:14px;font-size:12px;color:#7a8388"></div>
+    </div>
+    <div class="section">
+      <h2>所有资产</h2>
+      <div class="lib" id="lib"></div>
+    </div>`;
+  renderLib();
+  $('#buildTimeline').onclick = async () => {
+    $('#buildTimeline').disabled = true;
+    $('#buildTimeline').innerHTML = '<span class="spinner"></span>合成中…';
+    try {
+      const r = await fetch('/api/wizard/build-timeline', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({clear: true})});
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || '合成失败');
+      $('#buildResult').innerHTML = '已新增 <b>' + data.added + '</b> 个时间线片段（共 <b>' + data.total + '</b> 条）。<a href="/timeline.html" style="color:#d9f06d">前往时间线编辑 →</a>';
+      toast('已合成 ' + data.added + ' 条片段', 'ok');
+    } catch (e) {
+      toast('合成失败: ' + e.message, 'err');
+      $('#buildResult').textContent = '合成失败: ' + e.message;
+    } finally {
+      $('#buildTimeline').disabled = false;
+      $('#buildTimeline').innerHTML = '⟳ 合成影视时间线';
+    }
+  };
+}
+
+function escape(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); }
+
+function toast(msg, kind) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + (kind || '');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+async function reset() {
+  if (!confirm('确定要新建项目并清空当前进度？')) return;
+  await fetch('/api/wizard/reset', {method:'POST'});
+  await loadState();
+}
+
+$('#resetBtn').onclick = reset;
+
+async function loadDependencyChain() {
+  try {
+    const r = await fetch('/api/wizard/dependency-chain');
+    return await r.json();
+  } catch (e) { return []; }
+}
+
+async function loadContextForStep(step) {
+  try {
+    const r = await fetch('/api/wizard/context?step=' + encodeURIComponent(step));
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+async function renderContextPanel() {
+  const chain = await loadDependencyChain();
+  const cur = state.currentStep || 0;
+  const wrap = $('#ctxChain');
+  if (!wrap) return;
+  wrap.innerHTML = chain.map((c, idx) => {
+    const hasAsset = state.assets.find(a => a.type === c.step);
+    const isCurrent = idx === cur;
+    const cls = 'ctx-step' + (hasAsset ? ' has-asset' : '') + (isCurrent ? ' current' : '');
+    const arrow = idx < chain.length - 1 ? '<span class="arrow">↓</span>' : '';
+    const label = (c.label || c.step) + (hasAsset ? ' ✓' : '');
+    return '<div class="' + cls + '">' + escape(label) + arrow + '</div>';
+  }).join('');
+  const stats = $('#ctxStats');
+  if (stats) {
+    const total = state.assets.length;
+    const histLen = (state.history || []).length;
+    const rejCount = Object.values(state.rejected || {}).reduce(function (s, arr) { return s + (arr ? arr.length : 0); }, 0);
+    stats.innerHTML = '<b>' + total + '</b> 资产 · <b>' + histLen + '</b> 历史 · <b>' + rejCount + '</b> 已拒绝';
+  }
+}
+
+async function showHistory() {
+  const panel = $('#historyPanel');
+  if (!panel) return;
+  try {
+    const r = await fetch('/api/wizard/history?limit=20');
+    const entries = await r.json();
+    if (!entries.length) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    let html = '<h4>上下文历史 · 最近 20 条<button class="refresh-btn" id="hideHist">收起</button></h4>';
+    for (const e of entries) {
+      const when = (e.timestamp || '').slice(11, 19);
+      const action = e.action || '';
+      const detail = e.chosenLabel ? '采纳 ' + e.chosenLabel : (e.optionCount != null ? '生成 ' + e.optionCount + ' 项' : (e.changeNote ? '编辑 · ' + e.changeNote : (e.note ? '备注 · ' + e.note : '')));
+      html += '<div class="history-row"><div class="when">' + when + '</div><div class="what"><b>' + (e.step || '') + '</b>' + action + (detail ? ' · ' + detail : '') + '</div></div>';
+    }
+    panel.innerHTML = html;
+    const hide = $('#hideHist');
+    if (hide) hide.onclick = function () { panel.style.display = 'none'; };
+  } catch (e) { }
+}
+
+function showVersionsHTML(asset) {
+  const versions = asset.versions || [];
+  if (versions.length < 2) return null;
+  let html = '<div class="versions-list">';
+  for (let i = 0; i < versions.length; i++) {
+    const v = versions[i];
+    html += '<div class="version-item"><div><b>v' + (i+1) + '</b> · ' + escape((v.changeNote || '').slice(0, 30)) + '<br><small style="color:#7a8388">' + (v.savedAt || '').slice(0,16) + '</small></div><button data-idx="' + i + '">回滚</button></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+async function rollbackAsset(assetId, idx) {
+  if (!confirm('确定回滚到版本 ' + (idx+1) + '？当前内容会进入历史但丢失。')) return;
+  try {
+    await fetch('/api/wizard/rollback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ assetId, versionIndex: idx }) });
+    toast('已回滚到版本 ' + (idx+1), 'ok');
+    await loadState();
+  } catch (e) { toast('回滚失败: ' + e.message, 'err'); }
+}
+
+async function rejectDraft(index, note) {
+  const cur = state.currentStep || 0;
+  const step = STEPS[cur].key;
+  if (!confirm('确定拒绝此方向？会被记录到上下文，下次生成将规避。')) return;
+  try {
+    await fetch('/api/wizard/reject', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, index, note: note || '' }) });
+    toast('已拒绝此方向', 'ok');
+    currentDrafts.splice(index, 1);
+    chosenDraftIndex = -1;
+    await renderOpts();
+    renderContextPanel();
+  } catch (e) { toast('操作失败: ' + e.message, 'err'); }
+}
+
+async function regenerateWithFeedback() {
+  const cur = state.currentStep || 0;
+  const step = STEPS[cur].key;
+  const feedback = prompt('请输入重新生成的要求（可留空，AI 会基于历史与拒绝列表给出全新方向）:');
+  if (feedback === null) return;
+  const btn = $('#gen');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>重新生成中…'; }
+  try {
+    const r = await fetch('/api/wizard/regenerate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, note: feedback, feedback: feedback }) });
+    const data = await r.json();
+    currentDrafts = data.drafts || [];
+    chosenDraftIndex = -1;
+    if (data._degraded) toast('AI 降级到示例', 'err');
+    else toast('已生成 ' + currentDrafts.length + ' 个新方向', 'ok');
+    await renderOpts();
+    renderContextPanel();
+    if (btn) { btn.innerHTML = '⟳ 重新生成'; btn.disabled = false; }
+  } catch (e) { toast('重新生成失败: ' + e.message, 'err'); if (btn) { btn.innerHTML = '⟳ 重新生成'; btn.disabled = false; } }
+}
+
+async function boot() {
+  try {
+    if (location.search.includes('new=1')) {
+      await fetch('/api/wizard/reset', {method:'POST'});
+    }
+    await loadState();
+  } catch (e) {
+    $('#main').innerHTML = '<div class="gate"><h3>服务连接失败</h3><p>请确认服务已启动并刷新页面。</p></div>';
+  }
+}
+boot();
+</script></body></html>

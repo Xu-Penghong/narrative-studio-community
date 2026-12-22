@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叙事工坊 · 配置控制台</title>
+<style>
+/* Theme Tokens */
+:root[data-theme="dark"]{--bg:#0a0d10;--bg-2:#0e1318;--bg-3:#14191e;--bg-4:#1c2228;--line:#252b32;--line-2:#2f373f;--text:#e8ecea;--text-2:#aab2b7;--text-3:#7a8388;--text-4:#5e686e;--accent:#d9f06d;--accent-2:#95c93d;--accent-soft:rgba(217,240,109,.14);--ok:#7fd49d;--warn:#d8b97d;--err:#e08d8d;--info:#7dc7d9;--shadow:0 4px 24px rgba(0,0,0,.4)}
+:root[data-theme="light"]{--bg:#f7f7f5;--bg-2:#fff;--bg-3:#f1f2ef;--bg-4:#e8e9e5;--line:#e1e2dd;--line-2:#d1d3cc;--text:#20252b;--text-2:#4f5860;--text-3:#6e767d;--text-4:#8b9298;--accent:#5b8a2e;--accent-2:#3f6519;--accent-soft:rgba(91,138,46,.12);--ok:#1f7a47;--warn:#8a6314;--err:#a73a3a;--info:#1f6a82;--shadow:0 4px 20px rgba(0,0,0,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{background:var(--bg-2);padding:2px 6px;border-radius:4px;color:var(--text-2);font:12px ui-monospace,Consolas,monospace}
+.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--bg-2);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);display:flex;align-items:center;justify-content:center;font-weight:800;color:#0a0d10;font-size:17px;box-shadow:0 2px 8px var(--accent-soft)}
+.brand-text b{font-size:14px;letter-spacing:.02em;display:block}
+.brand-text small{color:var(--text-3);font-size:10.5px;letter-spacing:.14em;display:block;margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:14px}
+.health-pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:14px;font-size:12.5px;font-weight:600;background:var(--bg-3);color:var(--text-2);border:1px solid var(--line)}
+.health-pill.ok{background:rgba(127,212,109,.12);border-color:rgba(127,212,109,.3);color:var(--ok)}
+.health-pill.warn{background:rgba(216,185,125,.12);border-color:rgba(216,185,125,.3);color:var(--warn)}
+.health-pill.err{background:rgba(224,141,141,.12);border-color:rgba(224,141,141,.3);color:var(--err)}
+.pulse{width:7px;height:7px;border-radius:50%;background:currentColor;position:relative}
+.pulse::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px solid currentColor;opacity:.4;animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(.8);opacity:.5}50%{transform:scale(1.4);opacity:0}100%{transform:scale(.8);opacity:0}}
+.theme-toggle{width:34px;height:34px;border-radius:8px;background:var(--bg-3);border:1px solid var(--line);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s}
+.theme-toggle:hover{background:var(--bg-4);color:var(--text)}
+.theme-toggle:active{transform:scale(.95)}
+.layout{display:grid;grid-template-columns:240px 1fr 320px;gap:0;min-height:calc(100vh - 61px);height:calc(100vh - 61px);overflow:hidden}
+@media (max-width:1280px){.layout{grid-template-columns:210px 1fr 290px}}
+@media (max-width:1080px){.layout{grid-template-columns:200px 1fr}.col-right{display:none}}
+.col-left{background:var(--bg-2);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;align-self:start;max-height:calc(100vh - 61px);overflow-y:auto}
+.nav-section{font-size:10.5px;font-weight:700;color:var(--text-4);letter-spacing:.14em;text-transform:uppercase;padding:14px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--text-2);cursor:pointer;font-size:13.5px;font-weight:500;transition:all .15s;border:1px solid transparent}
+.nav-item:hover{background:var(--bg-3);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(217,240,109,.25);font-weight:600}
+.nav-item .ni-num{width:22px;height:22px;border-radius:6px;background:var(--bg-3);color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.nav-item.active .ni-num{background:var(--accent);color:#0a0d10}
+.nav-item.done .ni-num{background:rgba(127,212,109,.2);color:var(--ok)}
+.nav-item.done .ni-num::before{content:"✓";font-size:12px}
+.nav-item.done .ni-num span{display:none}
+.nav-summary{margin-top:auto;padding:14px 12px;background:var(--bg-3);border-radius:10px;font-size:11.5px;color:var(--text-3);line-height:1.7}
+.nav-summary b{color:var(--text-2);font-weight:600;display:block;margin-bottom:4px}
+.col-center{padding:32px 36px;overflow-y:auto;max-height:calc(100vh - 61px)}
+@media (max-width:1080px){.col-center{padding:24px 20px}}
+.step-title{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.step-desc{color:var(--text-3);font-size:13.5px;margin:0 0 24px}
+.step-pane{display:block;animation:fadeIn .25s ease;padding-bottom:8px}
+.step-pane+.step-pane{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
+.step-pane h2{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.step-pane .step-tag{font-size:10.5px;color:var(--text-4);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.provider-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px}
+.provider-card{background:var(--bg-3);border:1px solid var(--line);border-radius:11px;padding:14px 16px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.provider-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--brand,#5e686e);transition:width .15s}
+.provider-card:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.provider-card:hover::before{width:5px}
+.provider-card.selected{border-color:var(--accent);background:var(--bg-3);box-shadow:0 0 0 1px var(--accent),0 4px 16px var(--accent-soft)}
+.provider-card.selected::before{width:5px;background:var(--accent)}
+.provider-card.custom::before{background:repeating-linear-gradient(45deg,var(--line-2) 0 4px,transparent 4px 8px)}
+.provider-card .pc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.provider-card .pc-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.provider-card .pc-mark{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;background:var(--brand,#5e686e);flex-shrink:0}
+.provider-card .pc-status{padding:2px 8px;border-radius:8px;font-size:10.5px;font-weight:600;background:var(--bg-4);color:var(--text-3)}
+.provider-card .pc-status.ok{background:rgba(127,212,109,.15);color:var(--ok)}
+.provider-card .pc-status.warn{background:rgba(216,185,125,.15);color:var(--warn)}
+.provider-card .pc-status.err{background:rgba(224,141,141,.15);color:var(--err)}
+.provider-card .pc-model{font-size:12px;color:var(--text-3);font-family:ui-monospace,Consolas,monospace;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.provider-card .pc-key{font-size:11px;color:var(--text-4);font-family:ui-monospace,Consolas,monospace}
+.provider-card .pc-key b{color:var(--text-2);font-weight:500}
+.field{margin-bottom:18px}
+.field-row{display:flex;gap:8px;align-items:stretch}
+.field-row>*{flex:1}
+.field label{display:block;font-size:12px;color:var(--text-2);margin-bottom:6px;font-weight:600}
+.field label .opt{color:var(--text-4);font-weight:400;margin-left:6px;font-size:11px}
+.input,.select{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);color:var(--text);font:13px/1.4 ui-monospace,Consolas,monospace;transition:all .15s}
+.input:focus,.select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.err{border-color:var(--err);box-shadow:0 0 0 3px rgba(224,141,141,.12)}
+.field .hint{font-size:12px;color:var(--text-3);margin-top:6px;line-height:1.5}
+.field .hint b{color:var(--text-2)}
+.pwd-wrap{position:relative;flex:1}
+.pwd-wrap input{padding-right:60px}
+.toggle-pwd{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--text-3);cursor:pointer;font-size:11px;padding:4px 8px;border-radius:5px}
+.toggle-pwd:hover{background:var(--bg-3);color:var(--accent)}
+.b{padding:9px 18px;border-radius:8px;font-weight:600;font-size:13px;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;font-family:inherit}
+.b:hover{transform:translateY(-1px)}
+.b:active{transform:translateY(0)}
+.b-primary{background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);color:#0a0d10}
+.b-primary:hover{box-shadow:0 4px 14px var(--accent-soft)}
+.b-secondary{background:var(--bg-3);color:var(--text);border-color:var(--line)}
+.b-secondary:hover{background:var(--bg-4);border-color:var(--line-2)}
+.b-ghost{background:transparent;color:var(--text-2);border-color:var(--line);padding:7px 12px;font-size:12px}
+.b-ghost:hover{color:var(--text);border-color:var(--line-2)}
+.b-lg{padding:14px 24px;font-size:15px;font-weight:600;width:100%;justify-content:center;margin-bottom:8px}
+.save-actions{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.save-status{padding:14px 16px;border-radius:10px;font-size:13.5px;margin-top:10px;display:none;line-height:1.7}
+.save-status.ok{display:block;background:rgba(127,212,109,.12);border:1.5px solid var(--ok);color:var(--text);box-shadow:0 2px 12px rgba(127,212,109,.15)}
+.save-status.err{display:block;background:rgba(229,107,107,.12);border:1.5px solid var(--err);color:var(--text);box-shadow:0 2px 12px rgba(229,107,107,.15)}
+.save-status b{display:block;margin-bottom:6px;font-size:14.5px}
+.save-status strong{color:var(--ok);font-weight:700}
+.save-status .next-link{display:inline-block;margin:8px 6px 0 0;padding:7px 14px;border-radius:7px;background:var(--accent);color:#0a0d10;text-decoration:none;font-weight:700;font-size:13px;transition:all .15s}
+.save-status .next-link:hover{background:var(--accent-2);transform:translateY(-1px)}
+.save-status .next-link.secondary{background:var(--bg-3);color:var(--text);border:1px solid var(--line)}
+.save-status .next-link.secondary:hover{background:var(--bg-4)}
+.b-sm{padding:6px 12px;font-size:12px}
+.b[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.col-right{background:var(--bg-2);border-left:1px solid var(--line);padding:24px 22px;overflow-y:auto;position:sticky;top:0;align-self:start;max-height:calc(100vh - 61px)}
+.doctor-title{margin:0 0 4px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.doctor-title small{font-size:11px;color:var(--text-4);font-weight:500}
+.doctor-desc{color:var(--text-3);font-size:12px;margin:0 0 18px;line-height:1.55}
+.doctor-status{background:var(--bg-3);border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:14px}
+.doctor-status .ds-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.doctor-status .ds-name{font-size:13px;font-weight:600}
+.doctor-status .ds-tag{font-size:11px;padding:2px 8px;border-radius:8px;background:var(--bg-4);color:var(--text-3)}
+.doctor-status .ds-tag.ok{background:rgba(127,212,109,.15);color:var(--ok)}
+.doctor-status .ds-tag.warn{background:rgba(216,185,125,.15);color:var(--warn)}
+.doctor-status .ds-tag.err{background:rgba(224,141,141,.15);color:var(--err)}
+.doctor-status .ds-meta{font-size:11.5px;color:var(--text-3);font-family:ui-monospace,Consolas,monospace}
+.doctor-checks{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-3);border-radius:8px;border:1px solid var(--line);transition:all .15s}
+.check-row.running{background:var(--accent-soft);border-color:rgba(217,240,109,.3)}
+.check-row.ok{background:rgba(127,212,109,.06);border-color:rgba(127,212,109,.2)}
+.check-row.err{background:rgba(224,141,141,.06);border-color:rgba(224,141,141,.2)}
+.check-row.warn{background:rgba(216,185,125,.06);border-color:rgba(216,185,125,.2)}
+.check-icon{width:22px;height:22px;border-radius:50%;background:var(--bg-4);color:var(--text-3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.check-row.running .check-icon{background:var(--accent);color:#0a0d10;animation:spin 1s linear infinite}
+.check-row.ok .check-icon{background:var(--ok);color:#0a0d10}
+.check-row.err .check-icon{background:var(--err);color:#0a0d10}
+.check-row.warn .check-icon{background:var(--warn);color:#0a0d10}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.check-name{flex:1;font-size:12.5px}
+.check-row .check-name b{color:var(--text);font-weight:600;display:block;margin-bottom:1px}
+.check-row .check-name small{color:var(--text-3);font-size:11px}
+.check-time{font-size:11px;color:var(--text-4);font-family:ui-monospace,Consolas,monospace}
+.model-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.model-row:hover{background:var(--bg-3);border-color:var(--line)}
+.model-row.selected{background:var(--accent-soft);border-color:rgba(217,240,109,.3)}
+.model-row .mr-name{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.model-row .mr-cap{display:flex;gap:4px}
+.cap-tag{font-size:10px;padding:2px 6px;border-radius:5px;background:var(--bg-4);color:var(--text-3);font-weight:600;letter-spacing:.04em}
+.cap-tag.v{background:rgba(125,199,217,.12);color:var(--info)}
+.cap-tag.t{background:rgba(216,185,125,.12);color:var(--warn)}
+.cap-tag.fn{background:rgba(127,212,109,.12);color:var(--ok)}
+.cap-tag.f{background:rgba(217,240,109,.12);color:var(--accent)}
+.cap-tag.r{background:rgba(149,201,61,.12);color:var(--accent-2)}
+.model-picker{background:var(--bg-2);border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.mp-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mp-search{flex:1;min-width:180px;font-size:12.5px}
+.mp-caps{display:flex;gap:4px;flex-wrap:wrap}
+.mp-cap{font-size:10.5px;padding:3px 9px;border-radius:9px;background:var(--bg-4);color:var(--text-3);border:1px solid transparent;cursor:pointer;transition:all .15s;font-weight:600;letter-spacing:.03em}
+.mp-cap:hover{background:var(--bg-3);color:var(--text-2)}
+.mp-cap.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(217,240,109,.3)}
+.mp-cap.clear{background:transparent;color:var(--text-3);border:1px dashed var(--line)}
+.mp-meta{font-size:11.5px;color:var(--text-3);display:flex;gap:14px;flex-wrap:wrap;padding:0 2px}
+.mp-meta b{color:var(--text-2);font-weight:600}
+.mp-meta code{font-size:10.5px;padding:2px 6px;background:var(--bg-3);border-radius:4px}
+.mp-list{display:flex;flex-direction:column;gap:4px;max-height:340px;overflow-y:auto;padding:2px}
+.mp-list::-webkit-scrollbar{width:8px}
+.mp-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.mp-list::-webkit-scrollbar-thumb:hover{background:var(--line-2)}
+.mp-list .model-row{margin:0}
+.mp-empty{padding:24px;text-align:center;color:var(--text-3);font-size:12.5px}
+.mp-empty code{background:var(--bg-3);padding:2px 6px;border-radius:4px;color:var(--text-2)}
+
+.toast-stack{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:380px}
+.toast{padding:12px 16px;border-radius:9px;background:var(--bg-3);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;gap:10px;align-items:flex-start;animation:slideIn .25s ease;font-size:13px}
+.toast.ok{border-left:3px solid var(--ok)}
+.toast.warn{border-left:3px solid var(--warn)}
+.toast.err{border-left:3px solid var(--err)}
+.toast.info{border-left:3px solid var(--info)}
+.toast-ico{font-size:16px;flex-shrink:0}
+.toast-body{flex:1;line-height:1.5}
+.toast-body b{display:block;color:var(--text);margin-bottom:2px}
+.toast-body small{color:var(--text-3);font-size:11.5px}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.spinner{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.tag-pill{display:inline-block;padding:3px 10px;border-radius:11px;font-size:11px;background:var(--bg-4);color:var(--text-2);font-weight:600}
+.tag-pill.accent{background:var(--accent-soft);color:var(--accent)}
+.kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:1px 6px;border-radius:4px;background:var(--bg-2);border:1px solid var(--line);color:var(--text-2)}
+.muted{color:var(--text-3)}
+.faq details{background:var(--bg-3);border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--text)}
+.faq details[open] summary{margin-bottom:8px}
+.faq p{margin:6px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.65}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}
+.section-head h3{margin:0;font-size:14px;font-weight:700}
+.section-head .meta{font-size:11.5px;color:var(--text-3)}
+.footer{padding:24px 36px;border-top:1px solid var(--line);color:var(--text-4);font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;background:var(--bg-2)}
+.footer a{color:var(--text-3);margin-left:14px}
+.param-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:14px}
+.param-row{background:var(--bg-3);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.param-row .pr-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.param-row label{font-size:12px;color:var(--text-2);font-weight:600}
+.param-row .pr-val{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--accent);background:var(--bg-2);padding:2px 8px;border-radius:6px;border:1px solid var(--line);min-width:48px;text-align:center}
+.param-row .pr-hint{font-size:11px;color:var(--text-3);margin-top:4px;line-height:1.5}
+.param-row input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--bg-4);border-radius:2px;outline:none;margin:6px 0 2px}
+.param-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer;box-shadow:0 0 0 4px var(--accent-soft)}
+.param-row input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--accent);border-radius:50%;cursor:pointer;border:none}
+.param-row input[type=number],.param-row input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg-2);color:var(--text);font:12px/1.4 ui-monospace,Consolas,monospace}
+.collapse-toggle{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:10px 14px;background:var(--bg-3);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;width:100%;text-align:left;margin-bottom:0}
+.collapse-toggle:hover{background:var(--bg-4)}
+.collapse-body{background:var(--bg-3);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:18px}
+.collapse-body.collapsed{display:none}
+.collapse-toggle .ct-icon{transition:transform .2s;color:var(--text-3)}
+.collapse-toggle[aria-expanded="true"] .ct-icon{transform:rotate(180deg)}
+.param-reset{font-size:11px;color:var(--text-3);background:transparent;border:1px solid var(--line);padding:4px 10px;border-radius:6px;cursor:pointer}
+.param-reset:hover{color:var(--accent);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <div class="brand-text"><b>叙事工坊</b><small>NARRATIVE STUDIO · CONSOLE</small></div>
+  </div>
+  <div class="topbar-actions">
+    <div class="health-pill" id="healthPill"><span class="pulse"></span><span id="healthText">检查中…</span></div>
+    <button class="theme-toggle" id="themeToggle" title="切换主题">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <aside class="col-left">
+    <div class="nav-section">配置章节</div>
+    <a class="nav-item active" href="#sec-provider" data-anchor="sec-provider"><div class="ni-num"><span>1</span></div><span>供应商</span></a>
+    <a class="nav-item" href="#sec-config" data-anchor="sec-config"><div class="ni-num"><span>2</span></div><span>BASE_URL 与 Key</span></a>
+    <a class="nav-item" href="#sec-model" data-anchor="sec-model"><div class="ni-num"><span>3</span></div><span>模型与生成参数</span></a>
+    <a class="nav-item" href="#sec-media" data-anchor="sec-media"><div class="ni-num"><span>4</span></div><span>媒体供应商</span></a>
+    <a class="nav-item" href="#sec-save" data-anchor="sec-save"><div class="ni-num"><span>5</span></div><span>诊断与保存</span></a>
+    <div class="nav-summary">
+      <b>当前生效</b>
+      <span id="nsProvider">未配置</span><br>
+      <span id="nsModel" class="muted">—</span>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+        <a class="b b-secondary b-sm" id="nsEnterBtn" href="/workspace.html" style="width:100%;justify-content:center;text-decoration:none;display:none">进入工坊 →</a>
+      </div>
+    </div>
+  </aside>
+  <main class="col-center">
+    <section class="config-card" id="configCard">
+  <div class="cc-head">
+    <div class="cc-ico">✓</div>
+    <div>
+      <h2 class="cc-title">配置已就绪</h2>
+      <p class="cc-sub" id="ccSub">所有供应商、模型、参数都已成功加载</p>
+    </div>
+  </div>
+  <div class="cc-grid" id="ccGrid"></div>
+  <div class="cc-caps" id="ccCaps"></div>
+  <div class="cc-actions">
+    <button class="b b-primary" id="ccEnter">🚀 进入创作工坊</button>
+    <button class="b b-secondary" id="ccEdit">✏️ 修改配置</button>
+    <button class="b b-ghost" id="ccClear">🗑 清除并重置</button>
+    <a class="b b-ghost" href="/workspace.html" style="text-decoration:none">⌂ 创作总览</a>
+  </div>
+</section>
+
+<section class="step-pane" id="sec-provider" data-step="1">
+      <span class="step-tag">SECTION 01</span>
+      <h2 class="step-title">供应商</h2>
+      <p class="step-desc">9 款主流模型预设，兼容 OpenAI / Anthropic 协议。如需私有部署，选「自定义」手动填 endpoint。</p>
+      <div class="provider-grid" id="providerGrid"></div>
+    </section>
+    <section class="step-pane" id="sec-config" data-step="2">
+      <span class="step-tag">SECTION 02</span>
+      <h2 class="step-title">BASE_URL 与 Key</h2>
+      <p class="step-desc">Key 仅保存在本机 <code>.runtime-config.json</code>，不发送到任何第三方服务器。</p>
+      <div class="field">
+        <label>API 端点 <span class="opt">BASE_URL</span></label>
+        <div class="field-row">
+          <input id="cfg-baseUrl" class="input" placeholder="https://api.openai.com/v1">
+          <button class="b b-ghost" type="button" id="resetBaseUrl" title="恢复默认">↺</button>
+        </div>
+        <div class="hint">必须以 <code>/v1</code> 结尾。例如 OpenAI 为 <code>https://api.openai.com/v1</code>。</div>
+      </div>
+      <div class="field">
+        <label>API Key <span class="opt">SK / API_KEY</span></label>
+        <div class="pwd-wrap">
+          <input id="cfg-apiKey" type="password" class="input" placeholder="sk-...">
+          <button class="toggle-pwd" type="button" id="togglePwd">显示</button>
+        </div>
+        <div class="hint" id="keyHint">在对应供应商控制台生成。</div>
+      </div>
+
+    </section>
+    <section class="step-pane" id="sec-model" data-step="3">
+      <span class="step-tag">SECTION 03</span>
+      <h2 class="step-title">模型与生成参数</h2>
+      <p class="step-desc">已根据供应商预填 <b>常用模型</b>。点「拉取列表」会走供应商配置的列表端点（OpenAI 协议 / Anthropic / 火山方舟等会自动适配），不支持的供应商会提示仅使用预设。</p>
+      <div class="field">
+        <label>当前模型 <span class="opt">可在保存前切换</span></label>
+        <div class="field-row">
+          <input id="cfg-model" class="input" placeholder="gpt-4o-mini">
+          <button class="b b-secondary" type="button" id="fetchModelsBtn">📋 拉取列表</button>
+        </div>
+        <div class="hint" id="modelPickerHint">预设常用模型已自动填入。点“拉取列表”可从供应商实时获取，会与预设合并、去重、标注。</div>
+      </div>
+      <div id="modelList" class="model-picker" style="display:none">
+        <div class="mp-toolbar">
+          <input id="modelSearch" class="input mp-search" placeholder="搜索模型名（实时/预设混合）…">
+          <div class="mp-caps" id="modelCaps"></div>
+        </div>
+        <div class="mp-meta" id="modelMeta"></div>
+        <div class="mp-list" id="modelListInner"></div>
+      </div>
+
+      <h3 style="margin:22px 0 4px;font-size:14px">⚙️ 生成参数</h3>
+      <p class="muted" style="margin:0 0 12px;font-size:12.5px">影响所有调用 AI 文本生成接口的请求。修改后保存即生效。</p>
+      <div class="param-grid">
+        <div class="param-row">
+          <div class="pr-head"><label>temperature</label><span class="pr-val" id="val-temperature">0.8</span></div>
+          <input type="range" id="cfg-temperature" min="0" max="2" step="0.05" value="0.8">
+          <div class="pr-hint">采样随机性。0 = 确定性输出；1 = 平衡；2 = 最有创意（部分模型不支持 2）</div>
+        </div>
+        <div class="param-row">
+          <div class="pr-head"><label>max_tokens</label><span class="pr-val" id="val-maxTokens">4096</span></div>
+          <input type="range" id="cfg-maxTokens" min="128" max="32000" step="128" value="4096">
+          <div class="pr-hint">单次回复最大 token 数。设太低会被截断。</div>
+        </div>
+        <div class="param-row">
+          <div class="pr-head"><label>top_p</label><span class="pr-val" id="val-topP">1.0</span></div>
+          <input type="range" id="cfg-topP" min="0" max="1" step="0.05" value="1">
+          <div class="pr-hint">核采样阈值。1.0 = 关闭；与 temperature 配合使用。</div>
+        </div>
+        <div class="param-row">
+          <div class="pr-head"><label>frequency_penalty</label><span class="pr-val" id="val-frequencyPenalty">0</span></div>
+          <input type="range" id="cfg-frequencyPenalty" min="-2" max="2" step="0.1" value="0">
+          <div class="pr-hint">正数减少重复词出现；负数鼓励重复。</div>
+        </div>
+        <div class="param-row">
+          <div class="pr-head"><label>presence_penalty</label><span class="pr-val" id="val-presencePenalty">0</span></div>
+          <input type="range" id="cfg-presencePenalty" min="-2" max="2" step="0.1" value="0">
+          <div class="pr-hint">正数鼓励新话题；负数更聚焦既有话题。</div>
+        </div>
+        <div class="param-row">
+          <div class="pr-head"><label>timeout（秒）</label><span class="pr-val" id="val-timeoutMs">120</span></div>
+          <input type="range" id="cfg-timeoutMs" min="10" max="300" step="10" value="120">
+          <div class="pr-hint">单次请求超时时间。慢模型可适当调大。</div>
+        </div>
+      </div>
+      <div style="margin-top:10px"><button class="param-reset" id="resetParams">↺ 恢复默认</button></div>
+    </section>
+    <section class="step-pane" id="sec-save" data-step="4">
+      <span class="step-tag">SECTION 04</span>
+      <h2 class="step-title">诊断与保存</h2>
+      <p class="step-desc">运行 <b>Provider Doctor</b> 一键验证：网络连通 → Key 有效性 → 模型可用性 → 延迟测试。每步耗时都会显示。</p>
+      <div class="doctor-status">
+        <div class="ds-head">
+          <div class="ds-name" id="docProvName">—</div>
+          <div class="ds-tag" id="docProvTag">未诊断</div>
+        </div>
+        <div class="ds-meta" id="docProvMeta">尚未运行</div>
+      </div>
+      <button class="b b-primary" id="runDoctor">🩺 运行 Provider Doctor</button>
+      <div class="save-actions">
+        <button class="b b-primary b-lg" id="saveAndEnter">🚀 保存并进入创作工坊</button>
+        <button class="b b-secondary" id="saveConfigBtn">💾 仅保存配置</button>
+        <button class="b b-ghost" id="clearConfigBtn">🗑 清除配置</button>
+      </div>
+      <div id="saveStatus" class="save-status"></div>
+      <div class="divider"></div>
+      <h3 style="margin:0 0 12px;font-size:14px">导入 / 导出</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="b b-secondary b-sm" id="exportConfigBtn">📤 导出 JSON</button>
+        <button class="b b-secondary b-sm" id="importConfigBtn">📥 导入 JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" style="display:none">
+      </div>
+
+    </section>
+    <section class="step-pane" id="sec-media" data-step="5">
+      <span class="step-tag">SECTION 05 · OPTIONAL</span>
+      <h2 class="step-title">媒体供应商</h2>
+      <p class="step-desc">用于生成章节插图、影视分镜画面、视频片段与配音。可与文本供应商不同，留空则不启用对应能力。</p>
+      <div class="field">
+        <label>🖼 图像生成 <span class="opt">OpenAI DALL-E / SiliconFlow Qwen-Image 等</span></label>
+        <div class="field-row">
+          <input id="cfg-imageApiUrl" class="input" placeholder="留空 = 不生成图像，仅输出提示词">
+          <input id="cfg-imageModel" class="input" placeholder="dall-e-3" style="max-width:160px">
+        </div>
+      </div>
+      <div class="field">
+        <label>🎬 视频生成 <span class="opt">OpenAI / Anthropic 均不提供，需第三方</span></label>
+        <div class="field-row">
+          <input id="cfg-videoApiUrl" class="input" placeholder="可对接 Luma / Runway / 即梦 等">
+        </div>
+      </div>
+      <div class="field">
+        <label>🎙 配音 / TTS <span class="opt">OpenAI tts-1 / CosyVoice / 火山等</span></label>
+        <div class="field-row">
+          <input id="cfg-audioApiUrl" class="input" placeholder="留空 = 与文本同地址">
+          <input id="cfg-audioModel" class="input" placeholder="tts-1" style="max-width:160px">
+        </div>
+      </div>
+
+    </section>
+  </main>
+  <aside class="col-right">
+    <h3 class="doctor-title">🩺 Provider Doctor <small>实时诊断</small></h3>
+    <p class="doctor-desc">检查 <b>网络连通性</b> · <b>API Key 有效性</b> · <b>模型可用性</b> · <b>延迟</b>。每项给出具体修复建议。</p>
+    <div id="doctorChecks" class="doctor-checks"></div>
+    <div class="divider"></div>
+    <h3 class="doctor-title" style="font-size:13px">⚡ 快速入口</h3>
+    <p class="doctor-desc">配置完成后，到这里开始创作。</p>
+    <a class="b b-secondary b-sm" href="/workspace.html" style="width:100%;justify-content:center;text-decoration:none">⌂ 创作工坊</a>
+    <a class="b b-secondary b-sm" href="/workspace.html" style="width:100%;justify-content:center;margin-top:8px;text-decoration:none">⌛ 11 步时间线</a>
+    <a class="b b-secondary b-sm" href="/timeline.html" style="width:100%;justify-content:center;margin-top:8px;text-decoration:none">▷ 影视时间线</a>
+    <div class="divider"></div>
+    <h3 class="doctor-title" style="font-size:13px">📚 常见问题</h3>
+    <div class="faq">
+      <details><summary>BASE_URL 怎么填？</summary><p>OpenAI 官方为 <code>https://api.openai.com/v1</code>；Anthropic 走 <code>https://api.anthropic.com/v1</code>；阿里 DashScope 为 <code>https://dashscope.aliyuncs.com/compatible-mode/v1</code>；DeepSeek 为 <code>https://api.deepseek.com/v1</code>。结尾必须带 <code>/v1</code>。</p></details>
+      <details><summary>为什么拉取模型失败？</summary><p>三种最常见原因：① BASE_URL 拼错或漏写 <code>/v1</code>；② 供应商不开放 <code>/v1/models</code> 端点（部分国产模型不走此协议）；③ 代理或防火墙拦截。可以填入「预设常用模型」绕过拉取。</p></details>
+      <details><summary>Key 安全吗？</summary><p>仅保存在本机 <code>.runtime-config.json</code>，不发送到任何第三方服务器（除了发往供应商 API 本身）。也可用 <code>.env</code> 注入，更适合无头部署。</p></details>
+      <details><summary>支持哪些模型能力？</summary><p>本工作台调用的是 <code>chat/completions</code> 兼容端点，文本与对话模型都可使用。视觉（图像理解）走 OpenAI/Anthropic 原生接口，视频生成需第三方供应商。</p></details>
+    </div>
+  </aside>
+</div>
+<footer class="footer">
+  <span>叙事工坊 v0.2 · 本地优先 · 数据不出本机</span>
+  <span>
+    <a href="/api/health">服务状态</a>
+    <a href="/api/export/markdown">导出小说</a>
+    <a href="/workspace.html">创作工坊</a>
+    <a href="/timeline.html">时间线</a>
+  </span>
+</footer>
+<div class="toast-stack" id="toastStack"></div>
+<script src="/welcome.js"></script>
+</body>
+</html>
